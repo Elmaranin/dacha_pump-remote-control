@@ -1,0 +1,25 @@
+{
+    "cmake.options.statusBarVisibility": "hidden",
+    "cmake.options.advanced": {
+        "build": { "statusBarVisibility": "hidden" },
+        "launch": { "statusBarVisibility": "hidden" },
+        "debug": { "statusBarVisibility": "hidden" }
+    },
+    "cmake.configureOnEdit": false,
+    "cmake.automaticReconfigure": false,
+    "cmake.configureOnOpen": false,
+    "cmake.generator": "Ninja",
+    "cmake.cmakePath": "${userHome}/.pico-sdk/cmake/v3.31.5/bin/cmake",
+    "C_Cpp.debugShortcut": false,
+    "terminal.integrated.env.osx": {
+        "PICO_SDK_PATH": "/Users/alexche/.pico-sdk/sdk/2.2.0",
+        "PICO_TOOLCHAIN_PATH": "/Users/alexche/.pico-sdk/toolchain/13_2_Rel1",
+        "FREERTOS_KERNEL_PATH": "/Users/alexche/work/diy/rp2350/FreeRTOS-Kernel"
+    },
+    "raspberry-pi-pico.cmakeAutoConfigure": true,
+    "raspberry-pi-pico.useCmakeTools": false,
+    "raspberry-pi-pico.cmakePath": "${HOME}/.pico-sdk/cmake/v3.31.5/bin/cmake",
+    "raspberry-pi-pico.ninjaPath": "${HOME}/.pico-sdk/ninja/v1.12.1/ninja",
+    "raspberry-pi-pico.python3Path": "/Users/alexche/.pyenv/versions/3.10.14/bin/python3",
+    "raspberry-pi-pico.gitPath": "/usr/bin/git"
+}

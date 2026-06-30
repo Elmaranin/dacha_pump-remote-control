@@ -1,0 +1,16 @@
+# Build output (CMake / Ninja / Pico SDK)
+build/
+**/build/
+*.uf2
+*.elf
+*.bin
+*.hex
+*.map
+*.dis
+
+# Editor / OS
+.DS_Store
+*.swp
+
+# Ignore user-local VSCode overrides (the shared .vscode config is committed)
+.vscode/*.local.json
