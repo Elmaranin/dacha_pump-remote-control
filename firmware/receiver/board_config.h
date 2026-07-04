@@ -10,7 +10,7 @@
 
 // ---- nRF24L01+ (SPI0) ----------------------------------------------------
 // Valid SPI0 pins on RP2350: SCK {2,6,18,22}, TX/MOSI {3,7,19,23},
-// RX/MISO {0,4,16,20}. CSN/CE/IRQ can be any free GPIO.
+// RX/MISO {0,4,16,20}. CSN/CE can be any free GPIO.
 #define NRF_SPI_PORT    spi0
 #define NRF_SPI_BAUD    (8 * 1000 * 1000)   // 8 MHz; nRF24 tops out at 10 MHz
 #define NRF_PIN_SCK     6
@@ -18,7 +18,7 @@
 #define NRF_PIN_MISO    4                    // SPI0 RX <- radio MISO
 #define NRF_PIN_CSN     5                    // chip select (driver-managed)
 #define NRF_PIN_CE      3                    // RX/TX enable
-#define NRF_PIN_IRQ     2                    // active-low data-ready (polled for now)
+// The module's IRQ pin is left unconnected (the driver polls STATUS over SPI).
 
 // ---- pump relay / contactor ----------------------------------------------
 // Drives the switch that powers the pump. Active-high here; flip if your

@@ -18,10 +18,9 @@ Pins below come straight from [`board_config.h`](../board_config.h).
 | 6 | MOSI | GPIO 7         | `NRF_PIN_MOSI` (SPI0 TX) |
 | 7 | MISO | GPIO 4         | `NRF_PIN_MISO` (SPI0 RX) |
 
-**Leave pin 8 (IRQ) unconnected.** It maps to `GPIO 2` (`NRF_PIN_IRQ`) but the
-driver polls the radio's `STATUS` register over SPI instead of using the
-interrupt — nothing reads the pin. Wire it only if you switch to an
-interrupt-driven driver later.
+**Leave pin 8 (IRQ) unconnected.** The driver polls the radio's `STATUS` register
+over SPI instead of using the interrupt, so no GPIO is assigned to it. Wire it
+only if you switch to an interrupt-driven driver later.
 
 `CSN` and `CE` are plain GPIOs driven by the software driver; only `SCK`, `MOSI`
 and `MISO` must sit on valid **SPI0** pins: SCK `{2,6,18,22}`, TX/MOSI

@@ -29,7 +29,7 @@
 // ---- nRF24L01+ (SPI1) ----------------------------------------------------
 // On the exposed right-side header (GP10-15 are NOT broken out on this board).
 // SPI1 alt-functions used here: SCK=GP26, TX/MOSI=GP27, RX/MISO=GP28.
-// CSN/CE/IRQ are plain GPIOs. Power the module from 3V3 + GND on the left rail.
+// CSN/CE are plain GPIOs. Power the module from 3V3 + GND on the left rail.
 #define NRF_SPI_PORT    spi1
 #define NRF_SPI_BAUD    (8 * 1000 * 1000)   // 8 MHz; nRF24 tops out at 10 MHz
 #define NRF_PIN_SCK     26                   // SPI1 SCK
@@ -37,7 +37,7 @@
 #define NRF_PIN_MISO    28                   // SPI1 RX <- radio MISO
 #define NRF_PIN_CSN     25                   // chip select (driver-managed)
 #define NRF_PIN_CE      9                    // RX/TX enable
-#define NRF_PIN_IRQ     8                    // active-low data-ready (polled for now)
+// The module's IRQ pin is left unconnected (the driver polls STATUS over SPI).
 
 // ---- rotary encoder (left-side header GP0..GP5) --------------------------
 // Quadrature A/B + push-button, all active-low with internal pull-ups. Rotate

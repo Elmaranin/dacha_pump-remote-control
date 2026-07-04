@@ -3,7 +3,7 @@
 // Field transmitter board: Waveshare RP2350-Zero (same bare board as the
 // receiver). Battery-powered handheld remote — no display.
 //
-//   nRF24L01+ : SPI0 (same pin map as the receiver, easiest to wire/remember)
+//   nRF24L01+ : SPI1 (GP10-14; moved off SPI0 — this board's GP2-7 pads are flaky)
 //   2x WS2812 : one data line, daisy-chained:
 //                 LED0 = link/heartbeat/sending status
 //                 LED1 = battery level
@@ -27,17 +27,20 @@
 // NOTE: the dev-lcd unit also defaults to node 1 — change one if you run both.
 #define MY_NODE_ID   1
 
-// ---- nRF24L01+ (SPI0) ----------------------------------------------------
-// Valid SPI0 pins on RP2350: SCK {2,6,18,22}, TX/MOSI {3,7,19,23},
-// RX/MISO {0,4,16,20}. CSN/CE/IRQ can be any free GPIO. Mirrors the receiver.
-#define NRF_SPI_PORT    spi0
+// ---- nRF24L01+ (SPI1) ----------------------------------------------------
+// This board's SPI0 pad region (GP2-7) has an intermittent joint — the radio
+// only works there when the PCB is flexed. Confirmed by A/B test: identical
+// wiring on SPI1 (GP10-14) is rock-solid, so the radio lives on SPI1 here.
+// Valid SPI1 pins on RP2350: SCK {10,14,26}, TX/MOSI {11,15,27},
+// RX/MISO {8,12,28}. CSN/CE can be any free GPIO. (GP26 avoided: battery ADC.)
+#define NRF_SPI_PORT    spi1
 #define NRF_SPI_BAUD    (8 * 1000 * 1000)   // 8 MHz; nRF24 tops out at 10 MHz
-#define NRF_PIN_SCK     6
-#define NRF_PIN_MOSI    7                    // SPI0 TX -> radio MOSI
-#define NRF_PIN_MISO    4                    // SPI0 RX <- radio MISO
-#define NRF_PIN_CSN     5                    // chip select (driver-managed)
-#define NRF_PIN_CE      3                    // RX/TX enable
-#define NRF_PIN_IRQ     2                    // active-low data-ready (polled for now)
+#define NRF_PIN_SCK     10                   // SPI1 SCK
+#define NRF_PIN_MOSI    11                   // SPI1 TX -> radio MOSI
+#define NRF_PIN_MISO    12                   // SPI1 RX <- radio MISO
+#define NRF_PIN_CSN     13                   // chip select (driver-managed)
+#define NRF_PIN_CE      14                   // RX/TX enable
+// The module's IRQ pin is left unconnected (the driver polls STATUS over SPI).
 
 // ---- status LEDs: two WS2812 chained on one data line --------------------
 // External LEDs (not the on-board GP16). Wire GP0 -> LED0.DIN, LED0.DOUT ->

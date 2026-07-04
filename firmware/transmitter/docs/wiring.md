@@ -5,23 +5,27 @@ receiver, no display. See [`docs/wiring.md`](../../../docs/wiring.md) for the sh
 **nRF24L01+ module pinout** and **power/decoupling** rules first. Pins below come
 from [`board_config.h`](../board_config.h).
 
-## nRF24L01+ (SPI0)
+## nRF24L01+ (SPI1)
 
-Identical to the receiver (same board, same pin map). **7 wires.**
+**7 wires.** Unlike the receiver, this board runs its nRF24 on **SPI1
+(GP10–GP14)**: its SPI0 pad region (GP2–GP7) has an intermittent joint — the
+radio only worked there while the PCB was flexed. An A/B test showed identical
+wiring on SPI1 is rock-solid, so the transmitter lives on SPI1. (The receiver
+still uses SPI0.)
 
 | nRF24 pin | Signal | RP2350 GPIO | board_config macro |
 |-----------|--------|-------------|--------------------|
 | 1 | GND  | GND            | —             |
 | 2 | VCC  | **3V3** (not 5V!) | —          |
-| 3 | CE   | GPIO 3         | `NRF_PIN_CE`  |
-| 4 | CSN  | GPIO 5         | `NRF_PIN_CSN` |
-| 5 | SCK  | GPIO 6         | `NRF_PIN_SCK` (SPI0 SCK) |
-| 6 | MOSI | GPIO 7         | `NRF_PIN_MOSI` (SPI0 TX) |
-| 7 | MISO | GPIO 4         | `NRF_PIN_MISO` (SPI0 RX) |
+| 3 | CE   | GPIO 14        | `NRF_PIN_CE`  |
+| 4 | CSN  | GPIO 13        | `NRF_PIN_CSN` |
+| 5 | SCK  | GPIO 10        | `NRF_PIN_SCK` (SPI1 SCK) |
+| 6 | MOSI | GPIO 11        | `NRF_PIN_MOSI` (SPI1 TX) |
+| 7 | MISO | GPIO 12        | `NRF_PIN_MISO` (SPI1 RX) |
 
-Pin 8 (IRQ → `GPIO 2`) is left unconnected (the driver polls), same as the
-receiver. Valid SPI0 pins: SCK `{2,6,18,22}`, TX/MOSI `{3,7,19,23}`, RX/MISO
-`{0,4,16,20}`.
+Pin 8 (IRQ) is left unconnected — the driver polls the radio's `STATUS` register
+over SPI, so no GPIO is assigned to it. Valid SPI1 pins: SCK `{10,14,26}`,
+TX/MOSI `{11,15,27}`, RX/MISO `{8,12,28}` (`GP26` is skipped — it's the battery ADC).
 
 ## Status LEDs — two WS2812, daisy-chained
 

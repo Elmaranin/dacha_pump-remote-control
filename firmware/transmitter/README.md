@@ -24,8 +24,9 @@ Files:
 - `main.c` — FreeRTOS `radioTask` (send + collect status, copied from the bench
   unit), `buttonTask` (debounced TOGGLE button), and `ledTask` (sole owner of the
   WS2812 chain; renders LED0 link/heartbeat + LED1 battery, samples the ADC).
-- `board_config.h` — RP2350-Zero pin map: nRF24 on **SPI0** (mirrors the
-  receiver), the 2× WS2812 data line, the button, and the battery ADC + divider.
+- `board_config.h` — RP2350-Zero pin map: nRF24 on **SPI1** (GP10–14; moved off
+  SPI0 because this board's GP2–GP7 pads are intermittent), the 2× WS2812 data
+  line, the button, and the battery ADC + divider.
 
 The radio HAL glue is shared in `../common/nrf24_pico_hal.c`; the WS2812 driver in
 `../common/status_led.c`; the protocol + driver in `../../lib/`.

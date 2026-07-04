@@ -23,10 +23,10 @@ module, same **7 wires**, same power notes (3V3 + decoupling cap).
 | 7 | MISO | GPIO 28        | `NRF_PIN_MISO` (SPI1 RX) |
 
 `CE`/`CSN`/`SCK`/`MOSI`/`MISO` are all on the exposed right-side header; power
-comes from `3V3` + `GND` on the left rail. **Pin 8 (IRQ)** maps to `GPIO 8`
-(`NRF_PIN_IRQ`) but can be left unconnected — the driver polls. Valid SPI1
-choices on the RP2350: SCK `{10,14,26}`, TX/MOSI `{11,15,27}`, RX/MISO
-`{8,12,28}`.
+comes from `3V3` + `GND` on the left rail. **Pin 8 (IRQ)** is left unconnected —
+the driver polls the radio's `STATUS` register over SPI, so no GPIO is assigned
+to it. Valid SPI1 choices on the RP2350: SCK `{10,14,26}`, TX/MOSI `{11,15,27}`,
+RX/MISO `{8,12,28}`.
 
 ## LCD + encoder + status LED
 

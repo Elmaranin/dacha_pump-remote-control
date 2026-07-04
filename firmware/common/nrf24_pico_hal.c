@@ -41,8 +41,8 @@ void nrf24_pico_hal_init_pins(void)
 	gpio_init(NRF_PIN_CSN); gpio_set_dir(NRF_PIN_CSN, GPIO_OUT); gpio_put(NRF_PIN_CSN, 1);
 	gpio_init(NRF_PIN_CE);  gpio_set_dir(NRF_PIN_CE,  GPIO_OUT); gpio_put(NRF_PIN_CE,  0);
 
-	// IRQ is active-low data-ready; polled by the driver for now.
-	gpio_init(NRF_PIN_IRQ); gpio_set_dir(NRF_PIN_IRQ, GPIO_IN); gpio_pull_up(NRF_PIN_IRQ);
+	// The module's IRQ pin is left unconnected: the driver polls the radio's
+	// STATUS register over SPI, so no GPIO is assigned to it.
 }
 
 const nrf24_hal_t *nrf24_pico_hal(void)
