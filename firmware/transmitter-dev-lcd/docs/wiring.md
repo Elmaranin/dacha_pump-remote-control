@@ -1,9 +1,9 @@
 # Wiring — bench transmitter (RP2350-LCD-1.47-A)
 
 The **dev/bench** handheld — a **Waveshare RP2350-LCD-1.47-A** with an ST7789 LCD
-and a rotary encoder. See [`docs/wiring.md`](../../docs/wiring.md) for the shared
+and a rotary encoder. See [`docs/wiring.md`](../../../docs/wiring.md) for the shared
 **nRF24L01+ module pinout** and **power/decoupling** rules first. Pins below come
-from [`board_config.h`](board_config.h).
+from [`board_config.h`](../board_config.h).
 
 ## nRF24L01+ (SPI1)
 

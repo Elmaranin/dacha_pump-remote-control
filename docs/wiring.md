@@ -11,9 +11,9 @@ Each board's wiring lives next to its firmware:
 
 | Board | Role | Radio bus | Page |
 | --- | --- | --- | --- |
-| RP2350-Zero | **receiver** (pump side) | SPI0 | [`firmware/receiver/wiring.md`](../firmware/receiver/wiring.md) |
-| RP2350-Zero | **field transmitter** (battery, 2× WS2812) | SPI0 | [`firmware/transmitter/wiring.md`](../firmware/transmitter/wiring.md) |
-| RP2350-LCD-1.47-A | **bench transmitter** (LCD + encoder) | SPI1 | [`firmware/transmitter-dev-lcd/wiring.md`](../firmware/transmitter-dev-lcd/wiring.md) |
+| RP2350-Zero | **receiver** (pump side) | SPI0 | [`firmware/receiver/docs/wiring.md`](../firmware/receiver/docs/wiring.md) |
+| RP2350-Zero | **field transmitter** (battery, 2× WS2812) | SPI0 | [`firmware/transmitter/docs/wiring.md`](../firmware/transmitter/docs/wiring.md) |
+| RP2350-LCD-1.47-A | **bench transmitter** (LCD + encoder) | SPI1 | [`firmware/transmitter-dev-lcd/docs/wiring.md`](../firmware/transmitter-dev-lcd/docs/wiring.md) |
 
 ```
    [field transmitter: RP2350-Zero]                [receiver: RP2350-Zero]

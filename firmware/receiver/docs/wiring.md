@@ -1,8 +1,8 @@
 # Wiring — receiver (RP2350-Zero)
 
-Pump-side device. See [`docs/wiring.md`](../../docs/wiring.md) for the shared
+Pump-side device. See [`docs/wiring.md`](../../../docs/wiring.md) for the shared
 **nRF24L01+ module pinout** and the **power/decoupling** rules — read those first.
-Pins below come straight from [`board_config.h`](board_config.h).
+Pins below come straight from [`board_config.h`](../board_config.h).
 
 ## nRF24L01+ (SPI0)
 

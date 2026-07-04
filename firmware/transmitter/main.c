@@ -9,7 +9,8 @@
  * on one data line:
  *
  *   LED0 — link status: solid red = this board's nRF24 not found (not connected);
- *          green = connected (last packet acked); red heartbeat = transmitting
+ *          connected (last packet acked) is a heartbeat whose colour tracks the
+ *          pump — green = pump off, blue = pump on; red heartbeat = transmitting
  *          but no ack. The "live" states pulse once per transmit (heartbeat); a
  *          white flash marks a command sent.
  *   LED1 — battery level: green > amber > red, blinking red when critically low.
@@ -50,7 +51,7 @@ typedef enum { LINK_SENDING = 0, LINK_ACK = 1, LINK_NOACK = 2 } link_state_t;
 
 typedef struct {
 	uint8_t link;          // link_state_t
-	uint8_t pump;          // prc_pump_state_t (logged; no display to show it)
+	uint8_t pump;          // prc_pump_state_t; drives LED0 colour (green off / blue on)
 	uint8_t signal;        // 0..100 (link quality; logged)
 	uint8_t seq;           // increments each tx, drives the heartbeat pulse
 	uint8_t radio_present; // 1 = this board's nRF24 answers SPI, 0 = not found
@@ -153,7 +154,12 @@ static void ledTask(void *arg)
 		uint8_t r, g, b;
 		if (flash)                    { r = ST_HI;    g = ST_HI; b = ST_HI; } // white: command sent
 		else if (!ui.radio_present)   { r = ST_SOLID; g = 0;     b = 0;     } // solid red: no nRF24
-		else if (ui.link == LINK_ACK) { r = 0;        g = v;     b = 0;     } // green heartbeat: connected
+		else if (ui.link == LINK_ACK) {
+			// Connected: the heartbeat colour tracks the pump — green when it's
+			// off, blue when it's running (pump state comes from the ack payload).
+			if (ui.pump == PRC_PUMP_ON) { r = 0; g = 0; b = v; } // blue heartbeat:  connected, pump on
+			else                        { r = 0; g = v; b = 0; } // green heartbeat: connected, pump off
+		}
 		else                          { r = v;        g = 0;     b = 0;     } // red heartbeat: no ack
 		status_led_set_pixel(0, r, g, b);
 

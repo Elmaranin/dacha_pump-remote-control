@@ -1,9 +1,9 @@
 # Wiring — field transmitter (RP2350-Zero)
 
 The battery-powered field handheld — the **same bare RP2350-Zero** as the
-receiver, no display. See [`docs/wiring.md`](../../docs/wiring.md) for the shared
+receiver, no display. See [`docs/wiring.md`](../../../docs/wiring.md) for the shared
 **nRF24L01+ module pinout** and **power/decoupling** rules first. Pins below come
-from [`board_config.h`](board_config.h).
+from [`board_config.h`](../board_config.h).
 
 ## nRF24L01+ (SPI0)
 
@@ -53,7 +53,7 @@ RP2350-Zero's on-board WS2812 with a copy of **LED0** (status), so a bare dev
 board shows the link status even with no external LEDs wired. In a **prod** build
 the on-board LED is never driven (it powers up off). It needs no wiring — it's
 already on the board. See **Build modes** in
-[`README.md`](README.md#build-modes).
+[`README.md`](../README.md#build-modes).
 
 > A 100 nF decoupling cap across each WS2812's VCC–GND is good practice. WS2812
 > are 5 V parts but run fine on 3.3 V data + 3.3 V power; if you ever power the

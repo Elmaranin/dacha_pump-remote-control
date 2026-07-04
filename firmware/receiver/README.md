@@ -20,7 +20,7 @@ Files:
 
 The radio HAL glue is shared in `../common/nrf24_pico_hal.c`; the shared driver
 and protocol come from `../../lib/nrf24` and `../../lib/prc-protocol`. Wiring:
-[`wiring.md`](wiring.md).
+[`docs/wiring.md`](docs/wiring.md).
 
 > Scaffolding: the nRF24 driver is still a stub, so `main.c` *simulates* an
 > incoming command stream (clearly marked) to exercise the decode → actuate →

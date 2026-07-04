@@ -39,15 +39,15 @@ pump-remote-control/
 │   ├── common/         nrf24_pico_hal.c (radio HAL glue) + status_led.c /
 │   │                   ws2812.pio (WS2812 driver, shared by all boards).
 │   ├── receiver/       RP2350-Zero pump-side firmware (main.c, board_config.h,
-│   │                   wiring.md).
+│   │                   docs/wiring.md).
 │   ├── transmitter/    RP2350-Zero field handheld — button + 2× WS2812
-│   │                   (main.c, board_config.h, wiring.md).
+│   │                   (main.c, board_config.h, docs/wiring.md).
 │   └── transmitter-dev-lcd/  RP2350-LCD-1.47-A bench handheld — ST7789 + encoder
-│                       (main.c, st7789.*, board_config.h, wiring.md).
+│                       (main.c, st7789.*, board_config.h, docs/wiring.md).
 └── docs/
     ├── protocol.md     On-air protocol description.
     └── wiring.md       Wiring overview: nRF24 module pinout + power, links to
-                        each board's own firmware/<board>/wiring.md.
+                        each board's own firmware/<board>/docs/wiring.md.
 ```
 
 ### Why the shared libs are platform-agnostic

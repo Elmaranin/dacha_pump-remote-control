@@ -30,8 +30,8 @@ Files:
 The radio HAL glue is shared in `../common/nrf24_pico_hal.c`; the WS2812 driver in
 `../common/status_led.c`; the protocol + driver in `../../lib/`.
 
-Wiring: see [`wiring.md`](wiring.md) (radio, the two LEDs, the button, and the
-**battery divider**).
+Wiring: see [`docs/wiring.md`](docs/wiring.md) (radio, the two LEDs, the button,
+and the **battery divider**).
 
 ## Build modes
 
@@ -55,7 +55,7 @@ the `transmitter` target.
 
 The **command button is the external `BTN_PIN` (GP1) in every mode** — the
 on-board BOOT button is never used (it can't be; see
-[`wiring.md`](wiring.md#command-button)).
+[`docs/wiring.md`](docs/wiring.md#command-button)).
 
 > Powered from a **1S Li-ion/LiPo** pack. The pack voltage is read on an ADC pin
 > through a 2:1 divider; thresholds and the divider ratio live in `board_config.h`.
