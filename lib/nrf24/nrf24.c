@@ -221,6 +221,16 @@ nrf24_status_t nrf24_write(nrf24_t *dev, const void *buf, uint8_t len)
 	nrf24_write_register(dev, NRF24_REG_STATUS,
 	                     NRF24_STATUS_RX_DR | NRF24_STATUS_TX_DS | NRF24_STATUS_MAX_RT);
 
+	/* Anti-lockup: a full RX FIFO — e.g. stray ack payloads left unread by
+	 * earlier failed / edge-of-range cycles — stops the radio from receiving any
+	 * further auto-acks, so TX_DS never sets and the link is wedged until a power
+	 * cycle. Flush it before transmitting so the radio self-heals. */
+	if (nrf24_read_register(dev, NRF24_REG_FIFO_STATUS) & NRF24_FIFO_RX_FULL) {
+		nrf24_command(dev, NRF24_CMD_FLUSH_RX);
+		nrf24_write_register(dev, NRF24_REG_STATUS, NRF24_STATUS_RX_DR);
+		nrf24_log(dev, "[nrf24] RX FIFO was full before TX — flushed (anti-lockup)\n");
+	}
+
 	/* Load the TX FIFO. */
 	uint8_t cmd = NRF24_CMD_W_TX_PAYLOAD;
 	dev->hal->set_csn(false);
@@ -233,10 +243,12 @@ nrf24_status_t nrf24_write(nrf24_t *dev, const void *buf, uint8_t len)
 	dev->hal->delay_us(15);
 	dev->hal->set_ce(false);
 
-	/* Wait for the result: TX_DS (acked) or MAX_RT (gave up). Auto-retransmit
-	 * is up to 15 x 1500us ~= 22ms, so ~40ms is a safe ceiling. */
+	/* Wait for the result: TX_DS (acked) or MAX_RT (gave up). At 250 kbps the
+	 * full 15-retry sequence (ARD 1500us + on-air + ack time) can run to ~40ms,
+	 * so poll up to ~70ms — otherwise a slow-but-valid ack at the range edge is
+	 * mistaken for a failure (and its payload can leak into the RX FIFO). */
 	uint8_t status = 0;
-	for (int i = 0; i < 400; i++) {
+	for (int i = 0; i < 700; i++) {
 		status = nrf24_command(dev, NRF24_CMD_NOP);
 		if (status & (NRF24_STATUS_TX_DS | NRF24_STATUS_MAX_RT)) {
 			break;
@@ -250,7 +262,10 @@ nrf24_status_t nrf24_write(nrf24_t *dev, const void *buf, uint8_t len)
 		return NRF24_ERR_TX_FAILED;
 	}
 	if (!(status & NRF24_STATUS_TX_DS)) {
-		/* Neither flag set: no radio responding (e.g. unwired) — timed out. */
+		/* Neither flag set within the window (no radio, or MAX_RT lands just
+		 * after we stop polling): flush TX and clear a possibly-latching MAX_RT
+		 * so the next send starts from a clean state. */
+		nrf24_write_register(dev, NRF24_REG_STATUS, NRF24_STATUS_MAX_RT);
 		nrf24_command(dev, NRF24_CMD_FLUSH_TX);
 		return NRF24_ERR_TX_FAILED;
 	}

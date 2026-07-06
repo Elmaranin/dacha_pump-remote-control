@@ -79,7 +79,16 @@ static void batt_color(int pct, bool blink_on, uint8_t *r, uint8_t *g, uint8_t *
 static int battery_read_mv(void)
 {
 	adc_select_input(BAT_ADC_CHANNEL);
-	uint16_t raw = adc_read();   // 0..4095, 12-bit, 3.3 V reference
+	adc_read();   // discard the first conversion after the mux switch (settling)
+
+	// Oversample: average BAT_OVERSAMPLE reads to knock down ADC/reference noise
+	// (random noise falls as 1/sqrt(N)). The 2:1 divider doubles input noise, so
+	// this matters — a single read swings a few % on a 1S pack.
+	uint32_t acc = 0;
+	for (int i = 0; i < BAT_OVERSAMPLE; i++) {
+		acc += adc_read();
+	}
+	uint32_t raw = acc / BAT_OVERSAMPLE;   // averaged 0..4095, 12-bit, 3.3 V ref
 	return (int)((float)raw * (3300.0f / 4096.0f) * BAT_DIVIDER);
 }
 
@@ -132,6 +141,7 @@ static void ledTask(void *arg)
 	tx_ui_t ui = { .link = LINK_NOACK, .pump = 0, .signal = 0, .seq = 0,
 				   .radio_present = 0 };
 	int        batt_pct  = 100;
+	int        batt_mv   = 0;      // EMA-smoothed pack voltage (0 = not yet sampled)
 	TickType_t last_batt = 0;
 
 	for (;;) {
@@ -142,8 +152,13 @@ static void ledTask(void *arg)
 		if (last_batt == 0 || (now - last_batt) >= pdMS_TO_TICKS(BAT_SAMPLE_MS)) {
 			last_batt = now;
 			int mv = battery_read_mv();
-			batt_pct = battery_pct(mv);
-			printf("[tx] battery: %d mV (%d%%)\n", mv, batt_pct);
+			// Slow EMA on top of the per-sample averaging: the pack voltage moves
+			// slowly, so lean on the previous value to kill residual jitter.
+			batt_mv = (batt_mv == 0)
+			          ? mv
+			          : (int)(((batt_mv * (((1 << BAT_EMA_SHIFT) - 1))) + mv) >> BAT_EMA_SHIFT);
+			batt_pct = battery_pct(batt_mv);
+			printf("[tx] battery: %d mV (%d%%)\n", batt_mv, batt_pct);
 		}
 
 		// LED0: link status. The "live" states pulse with the heartbeat; the
@@ -174,22 +189,32 @@ static void ledTask(void *arg)
 	}
 }
 
+// (Re)configure the radio for transmit and report whether it answers SPI. Used
+// at boot and to self-heal: a radio that dropped off the bus (e.g. a brownout
+// under the no-ack retransmit storm) answers SPI again once it recovers but sits
+// in its power-on default state, so it must be re-initialised or it can never ack
+// again until a power cycle. Mirrors the receiver's radio_bring_up().
+static bool radio_bring_up(void)
+{
+	nrf24_status_t rc = nrf24_init(&s_radio, nrf24_pico_hal());
+	nrf24_set_channel(&s_radio, 76);
+	nrf24_open_writing_pipe(&s_radio, RX_ADDRESS);
+	return (rc == NRF24_OK) && nrf24_is_present(&s_radio);
+}
+
 // ---- radio task -----------------------------------------------------------
 static void radioTask(void *arg)
 {
 	(void)arg;
 
 	nrf24_pico_hal_init_pins();
-	nrf24_status_t rc = nrf24_init(&s_radio, nrf24_pico_hal());
-	nrf24_set_channel(&s_radio, 76);
-	nrf24_open_writing_pipe(&s_radio, RX_ADDRESS);
-
-	bool present = nrf24_is_present(&s_radio);
-	printf("[tx] nrf24_init -> %d, present=%d\n", rc, (int)present);
+	bool present = radio_bring_up();
+	printf("[tx] nrf24 bring-up: present=%d\n", (int)present);
 
 	tx_ui_t ui = { .link = LINK_SENDING, .pump = PRC_PUMP_OFF, .signal = 0,
 				   .seq = 0, .radio_present = (uint8_t)present };
 	uint8_t seq = 0;
+	bool was_present = present;
 
 	for (;;) {
 		// Normally poll STATUS; on a button press, send PUMP_TOGGLE.
@@ -217,25 +242,40 @@ static void radioTask(void *arg)
 		uint8_t arc = nrf24_last_arc(&s_radio);   // retransmits of the last packet
 		ui.link = got_ack ? LINK_ACK : LINK_NOACK;
 
-		if (got_ack) {
-			// If the receiver attached a status ack payload, decode the pump state.
-			if (nrf24_available(&s_radio)) {
-				uint8_t st[PRC_STATUS_WIRE_SIZE];
-				if (nrf24_read(&s_radio, st, sizeof st) == NRF24_OK) {
-					prc_status_t status;
-					if (prc_status_decode(st, &status)) {
-						ui.pump = (uint8_t)status.pump_state;
-					}
-				}
+		// Always drain any ack payload(s) the radio received — even on a cycle we
+		// reported as failed, a late auto-ack payload can land in the RX FIFO. If
+		// left there the 3-slot FIFO fills and wedges the radio (see the
+		// anti-lockup flush in nrf24_write); draining every cycle prevents the
+		// pile-up and keeps the newest pump status.
+		while (nrf24_available(&s_radio)) {
+			uint8_t st[PRC_STATUS_WIRE_SIZE];
+			if (nrf24_read(&s_radio, st, sizeof st) != NRF24_OK) {
+				break;
 			}
+			prc_status_t status;
+			if (prc_status_decode(st, &status)) {
+				ui.pump = (uint8_t)status.pump_state;
+			}
+		}
+
+		if (got_ack) {
 			// Fewer retransmits => stronger link (0 retries = 100%).
 			ui.signal = (uint8_t)(100u - (arc * 100u) / 15u);
 		} else {
 			ui.signal = 0;
 		}
 
-		// present : is THIS board's radio answering SPI (re-checked each cycle).
+		// Re-probe presence. If the radio dropped — e.g. a brownout under the
+		// no-ack retransmit storm — and has come back, it's sitting in its
+		// power-on default state, so re-initialise it. Without this it answers
+		// SPI but stays deaf and never acks again until a power cycle — the
+		// self-heal the LCD unit never needed because its radio never dropped.
 		present = nrf24_is_present(&s_radio);
+		if (present && !was_present) {
+			printf("[tx] nrf24 reappeared — reconfiguring\n");
+			present = radio_bring_up();
+		}
+		was_present = present;
 		ui.radio_present = (uint8_t)present;
 
 		xQueueOverwrite(s_ui_q, &ui);   // ledTask renders from this

@@ -72,10 +72,12 @@
 //   v_bat_mv = adc_raw * 3300 / 4096 * BAT_DIVIDER
 #define BAT_ADC_GPIO       26      // GP26
 #define BAT_ADC_CHANNEL    0       // ADC0 (= GP26 - 26)
-#define BAT_DIVIDER        2.0f    // (R_top + R_bot) / R_bot
+#define BAT_DIVIDER        2.081f    // (R_top + R_bot) / R_bot
 #define BAT_FULL_MV        4200    // 100% (fully charged 1S Li-ion)
 #define BAT_EMPTY_MV       3300    // 0% (usable cutoff; protect circuit kicks in lower)
-#define BAT_SAMPLE_MS      1000    // how often ledTask re-reads the pack voltage
+#define BAT_SAMPLE_MS      10000    // how often ledTask re-reads the pack voltage
+#define BAT_OVERSAMPLE     64      // ADC reads averaged per sample (noise / sqrt(N))
+#define BAT_EMA_SHIFT      2       // extra time smoothing: new = (old*3 + sample)/4
 
 // ---- startup -------------------------------------------------------------
 // Battery device: don't stall on boot waiting for a USB serial monitor (it's

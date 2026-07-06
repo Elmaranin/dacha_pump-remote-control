@@ -53,13 +53,17 @@
 
 /* FIFO_STATUS bits */
 #define NRF24_FIFO_RX_EMPTY        (1u << 0)
+#define NRF24_FIFO_RX_FULL         (1u << 1)
 #define NRF24_FIFO_TX_FULL         (1u << 5)
 
 /* SETUP_AW: address width (bytes). */
 #define NRF24_SETUP_AW_5BYTES      0x03u
 
-/* SETUP_RETR: auto-retransmit. ARD in 250us steps (<<4), ARC = count (0..15). */
+/* SETUP_RETR: auto-retransmit. ARD in 250us steps (<<4), ARC = count (0..15).
+ * Fewer retries = shorter TX-current storm on a lost link (less module brownout),
+ * at the cost of tolerating fewer dropped acks before reporting a failed send. */
 #define NRF24_SETUP_RETR_1500US_15 0x5Fu /* 1500us delay, 15 retries */
+#define NRF24_SETUP_RETR_1500US_5  0x55u /* 1500us delay, 5 retries */
 
 /* RF_SETUP: data rate + output power. nRF24L01+ encoding.
  * Data rate: DR_HIGH=0,DR_LOW=0 => 1 Mbps; =1 => 2 Mbps; DR_LOW=1 => 250 kbps.
