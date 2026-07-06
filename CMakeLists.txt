@@ -144,4 +144,15 @@ add_executable(transmitter-lp
     firmware/common/nrf24_pico_hal.c
 )
 prc_configure_target(transmitter-lp ${CMAKE_CURRENT_LIST_DIR}/firmware/transmitter-lp)
-target_link_libraries(transmitter-lp hardware_adc)   # battery voltage sense
+target_link_libraries(transmitter-lp hardware_adc hardware_powman)   # battery ADC + DORMANT deep-sleep
+
+# transmitter-lp dev/prod: LP_DEV=1 (default) enables USB serial logs; LP_DEV=0 is
+# a prod image with no serial output. USB itself stays enabled either way so the
+# board is still flashable over USB (BENCH mode). Pass -DLP_DEV=0 (or env) for prod.
+option(LP_DEV "transmitter-lp: enable USB serial logs (0 = prod, no UART)" ON)
+if(LP_DEV)
+    target_compile_definitions(transmitter-lp PRIVATE PRC_LP_DEV=1)
+    message(STATUS "transmitter-lp: DEV build (USB serial logs)")
+else()
+    message(STATUS "transmitter-lp: PROD build (no serial logs)")
+endif()
