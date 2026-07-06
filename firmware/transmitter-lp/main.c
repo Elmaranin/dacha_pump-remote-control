@@ -23,6 +23,7 @@
 #include "pico/stdio_usb.h"
 #include "hardware/adc.h"
 #include "hardware/gpio.h"
+#include "hardware/clocks.h"
 #include "FreeRTOS.h"
 #include "task.h"
 
@@ -168,6 +169,13 @@ static void radioTask(void *arg)
 
 int main(void)
 {
+	// Run the core at 48 MHz instead of 150 MHz — a pump remote is idle almost
+	// always, and dynamic power scales with frequency. Done first, before any
+	// peripheral init, so the PIO (WS2812) and SPI dividers derive from the low
+	// clock. USB runs from its own 48 MHz PLL, so USB-CDC is unaffected.
+	// Must match configCPU_CLOCK_HZ in FreeRTOSConfig.h (48000000).
+	set_sys_clock_khz(48000, true);
+
 	stdio_init_all();
 
 	adc_init();

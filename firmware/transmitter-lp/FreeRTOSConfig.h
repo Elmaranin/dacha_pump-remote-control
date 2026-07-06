@@ -32,7 +32,7 @@
 #define configUSE_PREEMPTION                    1
 #define configUSE_TICKLESS_IDLE                 1
 #define configEXPECTED_IDLE_TIME_BEFORE_SLEEP   2
-#define configCPU_CLOCK_HZ                      150000000
+#define configCPU_CLOCK_HZ                      48000000   // LP runs the core at 48 MHz (see main: set_sys_clock_khz)
 #define configTICK_RATE_HZ                      1000
 #define configMAX_PRIORITIES                    32
 #define configMINIMAL_STACK_SIZE                256
