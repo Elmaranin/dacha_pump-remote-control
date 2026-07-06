@@ -379,5 +379,22 @@ nrf24_status_t nrf24_write_ack_payload(nrf24_t *dev, uint8_t pipe, const void *b
 	return NRF24_OK;
 }
 
-void nrf24_power_up(nrf24_t *dev) { (void)dev; /* TODO */ }
-void nrf24_power_down(nrf24_t *dev) { (void)dev; /* TODO */ }
+void nrf24_power_up(nrf24_t *dev)
+{
+	/* Set PWR_UP and wait Tpd2stby for the crystal to start (<=1.5ms with a good
+	 * XTAL) so the first TX after wake isn't lost. No-op if already powered up. */
+	uint8_t cfg = nrf24_read_register(dev, NRF24_REG_CONFIG);
+	if (!(cfg & NRF24_CONFIG_PWR_UP)) {
+		nrf24_write_register(dev, NRF24_REG_CONFIG, (uint8_t)(cfg | NRF24_CONFIG_PWR_UP));
+		dev->hal->delay_us(2000);
+	}
+}
+
+void nrf24_power_down(nrf24_t *dev)
+{
+	/* CE low + PWR_UP cleared => power-down mode (~uA). Register access still
+	 * works over SPI in this state, so presence probes remain valid. */
+	dev->hal->set_ce(false);
+	uint8_t cfg = nrf24_read_register(dev, NRF24_REG_CONFIG);
+	nrf24_write_register(dev, NRF24_REG_CONFIG, (uint8_t)(cfg & ~NRF24_CONFIG_PWR_UP));
+}
