@@ -50,5 +50,5 @@
 // between STATUS polls, or wakes early on a button press. Longer = less energy,
 // slower status refresh. A button press is always sent immediately.
 #define LP_IDLE_POLL_MS    15000   // send STATUS every 15 s when idle
-#define LP_LED_BLINK_MS    40      // on-board LED blink duration per send
+#define LP_LED_BLINK_MS    120     // on-board LED blink per send (long enough to read the colour)
 #define LP_BTN_DEBOUNCE_MS 120     // ignore button edges closer than this (swallows bounce)

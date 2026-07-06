@@ -153,8 +153,16 @@ static void radioTask(void *arg)
 			   woke_by_button ? "TOGGLE" : "STATUS", cmd.seq, (int)present,
 			   ack ? "ACK" : "NO-ACK", pump, mv, s_btn_presses);
 
-		// Brief status blink: green ack / red no-ack (dim).
-		blink(ack ? 0 : 24, ack ? 24 : 0, 0);
+		// Brief status blink, so it can be diagnosed on battery with no serial:
+		//   red   = no ack (link down)
+		//   green = ack + pump OFF
+		//   blue  = ack + pump ON
+		// A button press that flips green<->blue confirms the toggle round-tripped.
+		uint8_t lr = 0, lg = 0, lb = 0;
+		if (!ack)                     lr = 24;   // red
+		else if (pump == PRC_PUMP_ON) lb = 24;   // blue
+		else                          lg = 24;   // green
+		blink(lr, lg, lb);
 	}
 }
 
