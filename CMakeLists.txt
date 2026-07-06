@@ -132,3 +132,16 @@ add_executable(transmitter-dev-lcd
     firmware/common/nrf24_pico_hal.c
 )
 prc_configure_target(transmitter-dev-lcd ${CMAKE_CURRENT_LIST_DIR}/firmware/transmitter-dev-lcd)
+
+# ---- transmitter-lp: low-power field handheld -------------------------------
+# Same board/pins as `transmitter`, but restructured for battery life: SINGLE
+# task, event-driven, and its own FreeRTOSConfig.h (single-core + tickless idle).
+# That config lives in firmware/transmitter-lp/ and — because prc_configure_target
+# puts the board dir FIRST on the include path — overrides the root SMP config
+# for THIS target only (the kernel is compiled per-target via INTERFACE sources).
+add_executable(transmitter-lp
+    firmware/transmitter-lp/main.c
+    firmware/common/nrf24_pico_hal.c
+)
+prc_configure_target(transmitter-lp ${CMAKE_CURRENT_LIST_DIR}/firmware/transmitter-lp)
+target_link_libraries(transmitter-lp hardware_adc)   # battery voltage sense
