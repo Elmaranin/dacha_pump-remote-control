@@ -120,6 +120,20 @@
                 "command": "${env:USERPROFILE}/.pico-sdk/picotool/2.2.0/picotool/picotool.exe"
             }
         },
+        {
+            "label": "Flash transmitter-lp (USB)",
+            "type": "process",
+            "command": "${userHome}/.pico-sdk/picotool/2.2.0/picotool/picotool",
+            "args": ["load", "${workspaceFolder}/build/transmitter-lp.uf2", "-fx"],
+            "dependsOn": "Build: prod",
+            "dependsOrder": "sequence",
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "problemMatcher": [],
+            "detail": "build, then reboot-to-BOOTSEL over USB + flash transmitter-lp.uf2 (no BOOT button)",
+            "windows": {
+                "command": "${env:USERPROFILE}/.pico-sdk/picotool/2.2.0/picotool/picotool.exe"
+            }
+        },
 
         {
             "label": "Run Project",
