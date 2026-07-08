@@ -24,11 +24,13 @@
 // The module's IRQ pin is left unconnected (the driver polls STATUS over SPI).
 
 // ---- status LED: on-board WS2812 only (GP16) -----------------------------
-// LP uses just the on-board LED, blinked briefly on each send. (~1 mA quiescent
-// even dark; add a MOSFET on its VCC later to gate it if you want the last bit.)
+// LP uses just the on-board LED, blinked briefly on each send. It costs ~0.3 mA
+// even dark (measured) — kept anyway: the status blinks are worth it. A MOSFET
+// on its VCC could reclaim that without losing the LED.
 #define RGB_LED_PIN        16   // on-board WS2812 on the RP2350-Zero
 #define STATUS_LED_COUNT   1
 #define WS2812_RGB_ORDER   0    // 0 = GRB (standard WS2812)
+#define MAX_LED_LEVEL      100   // blink brightness, 0-255/channel (255 = full, ~40 mA at white)
 
 // ---- command button ------------------------------------------------------
 // Active-low with pull-up, between BTN_PIN and GND. A press wakes the radio task
@@ -42,6 +44,8 @@
 #define BAT_DIVIDER        2.081f
 #define BAT_FULL_MV        4200
 #define BAT_EMPTY_MV       3500   // LDO can't hold 3V3 much below this (dropout)
+#define BAT_GOOD_PCT       50     // cold-boot blink: charge >= this -> green
+#define BAT_LOW_PCT        20     // cold-boot blink: charge < this -> red (between: blue)
 #define BAT_OVERSAMPLE     64
 #define BAT_EMA_SHIFT      2
 
@@ -53,3 +57,6 @@
 #define LP_LED_BLINK_MS    120     // LED blink for a timer (STATUS) send
 #define LP_LED_HOLD_MS     1000    // LED on-time for a button-triggered send (readable)
 #define LP_BTN_DEBOUNCE_MS 120     // ignore button edges closer than this (swallows bounce)
+#define LP_BATT_BLINKS     3       // cold-boot battery indication: number of blinks
+#define LP_BATT_BLINK_MS   1000    // cold-boot battery indication: LED on-time per blink
+#define LP_BATT_GAP_MS     300     // cold-boot battery indication: dark gap between blinks

@@ -1,5 +1,6 @@
 #include "status_led.h"
 
+#include "board_config.h"
 #include "pico/stdlib.h"
 #include "hardware/pio.h"
 #include "ws2812.pio.h"
@@ -7,8 +8,13 @@
 // WS2812 data rate.
 #define WS2812_FREQ_HZ 800000.0f
 
-// Dim levels — WS2812s are very bright; ~1/6 scale is plenty for a status light.
-#define LVL 20u
+// Brightness of the canned status colours, 0-255 per channel (the WS2812 PWM
+// range; 255 = full brightness, up to ~40 mA per pixel at full white). WS2812s
+// are very bright — ~20/255 is plenty for a status light. A board can override
+// this in its board_config.h.
+#ifndef MAX_LED_LEVEL
+#define MAX_LED_LEVEL 20u
+#endif
 
 static PIO  s_pio = pio0;
 static uint s_sm;
@@ -127,6 +133,6 @@ void status_led_set(uint8_t r, uint8_t g, uint8_t b)
 }
 
 void status_led_off(void)     { status_led_set(0, 0, 0); }
-void status_led_booting(void) { status_led_set(LVL, LVL / 2u, 0); } // amber
-void status_led_ok(void)      { status_led_set(0, LVL, 0); }        // green
-void status_led_error(void)   { status_led_set(LVL, 0, 0); }        // red
+void status_led_booting(void) { status_led_set(MAX_LED_LEVEL, MAX_LED_LEVEL / 2u, 0); } // amber
+void status_led_ok(void)      { status_led_set(0, MAX_LED_LEVEL, 0); }                  // green
+void status_led_error(void)   { status_led_set(MAX_LED_LEVEL, 0, 0); }                  // red
